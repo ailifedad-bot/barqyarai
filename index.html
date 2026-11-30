@@ -17,6 +17,13 @@ header h1{margin:0;font-size:28px;font-weight:800}
 header p{margin:4px 0 0;font-size:14px;color:#b9c7d3}
 main{max-width:640px;margin:0 auto;padding:6px 14px}
 .row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+#catalogTools{max-width:640px;margin:0 auto;padding:12px 14px 0}
+#searchBox{width:100%;border-radius:12px;padding:13px;background:white}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.cats button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);border-radius:20px;padding:8px 13px;font:14px Vazirmatn,sans-serif}
+.cats button.active{background:var(--ink);color:white;border-color:var(--ink)}
+.count{font-size:12px;color:#647482;padding-bottom:3px}
+
 .thumb{width:76px;height:76px;flex:0 0 76px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}.thumb svg{width:100%;height:100%;display:block}.row .info{flex:1;min-width:0}
 .row .info{flex:1;min-width:0}
 .row b{display:block;font-weight:600;font-size:15px}
@@ -45,7 +52,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--wire);ou
 </head>
 <body>
 <header><h1>برق‌یار</h1><p>لوازم برق ساختمان، سفارش سریع با پیگیری خودکار</p></header>
-<main id="list"><div class="empty">در حال بارگذاری کالاها…</div></main>
+<section id="catalogTools"><input id="searchBox" type="search" placeholder="جستجوی نام کالا…" aria-label="جستجوی کالا"><div id="cats" class="cats"></div><div id="catalogCount" class="count"></div></section><main id="list"><div class="empty">در حال بارگذاری کالاها…</div></main>
 <div id="bar"><span id="sum"></span><button id="open">مشاهده سفارش</button></div>
 <div id="sheet"><div class="box" id="box"></div></div>
 
@@ -57,7 +64,7 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const H = {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"};
 const fa = n => Number(n).toLocaleString("fa-IR");
 const $ = id => document.getElementById(id);
-let products = [], cart = {};
+let products = [], cart = {}, activeCat = "همه", searchTerm = "";
 
 async function load(){
   try{
@@ -87,13 +94,33 @@ function productArt(name){
  };
  return '<svg viewBox="0 0 100 100" role="img">'+bg+art[k]+'</svg>';
 }
-function render(){
-  if(!products.length){ $("list").innerHTML = '<div class="empty">هنوز کالایی ثبت نشده است.</div>'; return; }
-  $("list").innerHTML = products.map(p => `
-    <div class="row"><div class="thumb" aria-hidden="true">${productArt(p.name)}</div><div class="info"><b>${esc(p.name)}</b><small>${esc(p.unit)}</small><div class="price">${fa(p.price)} تومان</div></div>
-    <div class="step"><button aria-label="کم کردن" onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}">${fa(cart[p.id]||0)}</span><button aria-label="اضافه کردن" onclick="chg('${p.id}',1)">+</button></div></div>`).join("");
-  bar();
+function categoryOf(name){
+ const n=String(name||"").toLowerCase();
+ if(/rccb|rcbo|mc[b|c]|فیوز|breaker|محافظ|اتومات/.test(n))return "حفاظت و تابلو";
+ if(/لامپ|led|روشن|چراغ|پنل/.test(n))return "روشنایی";
+ if(/پریز|socket/.test(n))return "پریز";
+ if(/کلید|switch/.test(n))return "کلید";
+ if(/لوله|داکت|جعبه|باکس/.test(n))return "لوله و جعبه";
+ if(/سیم|کابل|wire/.test(n))return "سیم و کابل";
+ return "سایر";
 }
+function renderCats(){
+ const cats=["همه",...new Set(products.map(p=>categoryOf(p.name)))];
+ $("cats").innerHTML=cats.map(c=>'<button class="'+(c===activeCat?'active':'')+'" onclick="setCat('+JSON.stringify(c)+')">'+esc(c)+'</button>').join("");
+}
+function setCat(c){activeCat=c;render();}
+function render(){
+ if(!products.length){$("list").innerHTML='<div class="empty">هنوز کالایی ثبت نشده است.</div>';return;}
+ renderCats();
+ const filtered=products.filter(p=>(activeCat==="همه"||categoryOf(p.name)===activeCat)&&String(p.name).toLowerCase().includes(searchTerm.toLowerCase()));
+ $("catalogCount").textContent=fa(filtered.length)+" کالا";
+ if(!filtered.length){$("list").innerHTML='<div class="empty">کالایی با این جستجو پیدا نشد.</div>';bar();return;}
+ $("list").innerHTML=filtered.map(p=>`
+ <div class="row"><div class="thumb" aria-hidden="true">${productArt(p.name)}</div><div class="info"><b>${esc(p.name)}</b><small>${esc(p.unit)}</small><div class="price">${fa(p.price)} تومان</div></div>
+ <div class="step"><button aria-label="کم کردن" onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}">${fa(cart[p.id]||0)}</span><button aria-label="اضافه کردن" onclick="chg('${p.id}',1)">+</button></div></div>`).join("");
+ bar();
+}
+$("searchBox").addEventListener("input",e=>{searchTerm=e.target.value;render();});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function chg(id,d){
   cart[id] = Math.max(0, Math.min(999, (cart[id]||0) + d));
