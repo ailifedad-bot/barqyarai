@@ -16,7 +16,8 @@ header{background:var(--ink);color:#fff;padding:22px 18px 18px;border-bottom:4px
 header h1{margin:0;font-size:28px;font-weight:800}
 header p{margin:4px 0 0;font-size:14px;color:#b9c7d3}
 main{max-width:640px;margin:0 auto;padding:6px 14px}
-.row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}\n.thumb{width:76px;height:76px;flex:0 0 76px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}.thumb svg{width:100%;height:100%;display:block}.row .info{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.thumb{width:76px;height:76px;flex:0 0 76px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}.thumb svg{width:100%;height:100%;display:block}.row .info{flex:1;min-width:0}
 .row .info{flex:1;min-width:0}
 .row b{display:block;font-weight:600;font-size:15px}
 .row small{color:#58697a;font-size:13px}
@@ -69,24 +70,24 @@ async function load(){
 
 // تصویرهای برداری کوچک و سبک برای کالاها، بدون نیاز به دانلود خارجی
 function productArt(name){
- const n=String(name||"").toLowerCase();
- let kind="wire";
- if(/mc[b|c]|فیوز|کلید.*(محافظ|اتومات)|rccb|rcbo|breaker/.test(n)) kind="breaker";
- else if(/لامپ|led|روشن|چراغ|پنل/.test(n)) kind="lamp";
- else if(/پریز|socket/.test(n)) kind="socket";
- else if(/کلید|switch/.test(n)) kind="switch";
- else if(/لوله|داکت|جعبه|باکس/.test(n)) kind="box";
- const drawings={
- wire:`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#eef4f7"/><path d="M15 58 C20 18 78 15 82 48 C86 80 32 83 28 52 C25 34 59 25 67 46" fill="none" stroke="#d04a35" stroke-width="13" stroke-linecap="round"/><path d="M15 58 C20 18 78 15 82 48" fill="none" stroke="#f5c52e" stroke-width="5"/><circle cx="66" cy="46" r="9" fill="#b8652b"/><path d="M65 40 L65 52 M59 46 L71 46" stroke="#fff" stroke-width="2"/></svg>`,
- breaker:`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#eef4f7"/><rect x="28" y="12" width="44" height="76" rx="7" fill="#f8fafb" stroke="#9baab5" stroke-width="3"/><circle cx="50" cy="24" r="4" fill="#b8652b"/><rect x="38" y="35" width="24" height="31" rx="5" fill="#263d52"/><rect x="43" y="40" width="14" height="16" rx="3" fill="#f2c230"/><path d="M50 56 L50 64" stroke="#fff" stroke-width="4"/><text x="50" y="78" font-size="9" text-anchor="middle" fill="#334">ON</text></svg>`,
- lamp:`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#fff8df"/><circle cx="50" cy="42" r="28" fill="#ffe36b" stroke="#d9a829" stroke-width="3"/><path d="M36 53 Q50 67 64 53 L60 64 L40 64Z" fill="#e2b63a"/><rect x="40" y="65" width="20" height="11" rx="3" fill="#b7c2c9"/><path d="M42 79 H58 M44 84 H56" stroke="#657887" stroke-width="4" stroke-linecap="round"/><path d="M50 5 V15 M14 42 H24 M76 42 H86 M25 17 L32 25 M68 25 L75 17" stroke="#f2c230" stroke-width="4" stroke-linecap="round"/></svg>`,
- socket:`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#eef4f7"/><rect x="20" y="15" width="60" height="70" rx="10" fill="#fff" stroke="#c1cbd3" stroke-width="3"/><circle cx="50" cy="50" r="23" fill="#f3f6f8" stroke="#d0d8df" stroke-width="2"/><rect x="38" y="39" width="7" height="15" rx="3" fill="#34495b"/><rect x="55" y="39" width="7" height="15" rx="3" fill="#34495b"/><circle cx="50" cy="61" r="4" fill="#b8652b"/></svg>`,
- switch:`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#eef4f7"/><rect x="22" y="14" width="56" height="72" rx="9" fill="#fff" stroke="#c2cbd2" stroke-width="3"/><rect x="34" y="28" width="32" height="44" rx="7" fill="#e6edf2" stroke="#a6b3bd" stroke-width="2"/><rect x="40" y="36" width="20" height="28" rx="5" fill="#263d52"/><path d="M44 40 L56 60" stroke="#f2c230" stroke-width="5" stroke-linecap="round"/></svg>`,
- box:`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="14" fill="#eef4f7"/><rect x="18" y="24" width="64" height="52" rx="7" fill="#d7e0e6" stroke="#8698a6" stroke-width="3"/><rect x="25" y="31" width="50" height="38" rx="4" fill="#f8fafb" stroke="#a8b7c2" stroke-width="2"/><circle cx="35" cy="40" r="5" fill="#c0ccd4"/><circle cx="65" cy="40" r="5" fill="#c0ccd4"/><circle cx="35" cy="60" r="5" fill="#c0ccd4"/><circle cx="65" cy="60" r="5" fill="#c0ccd4"/></svg>`
+ const n=String(name||"").toLowerCase();let k="cable";
+ if(/rccb|rcbo|mc[b|c]|فیوز|breaker|محافظ|اتومات/.test(n))k="breaker";
+ else if(/لامپ|led|روشن|چراغ|پنل/.test(n))k="lamp";
+ else if(/پریز|socket/.test(n))k="socket";
+ else if(/کلید|switch/.test(n))k="switch";
+ else if(/لوله|داکت|جعبه|باکس/.test(n))k="box";
+ const bg='<rect width="100" height="100" rx="14" fill="#eef3f6"/>';
+ const art={
+ cable:'<path d="M18 68 C4 40 27 15 55 21 C83 26 90 60 65 73 C42 85 22 65 35 48 C46 34 65 39 69 52" fill="none" stroke="#263d52" stroke-width="17" stroke-linecap="round"/><path d="M18 68 C4 40 27 15 55 21" fill="none" stroke="#d94b38" stroke-width="5"/><path d="M65 73 L80 80" stroke="#b8652b" stroke-width="7" stroke-linecap="round"/>',
+ breaker:'<rect x="27" y="10" width="46" height="80" rx="6" fill="#fff" stroke="#a6b5c0" stroke-width="3"/><rect x="35" y="19" width="30" height="12" rx="3" fill="#263d52"/><circle cx="50" cy="25" r="3" fill="#f2c230"/><rect x="36" y="38" width="28" height="30" rx="5" fill="#34495b"/><rect x="42" y="43" width="16" height="17" rx="3" fill="#f2c230"/><path d="M50 60 V70" stroke="#fff" stroke-width="4"/><text x="50" y="82" font-size="8" text-anchor="middle" fill="#34495b">ON</text>',
+ lamp:'<circle cx="50" cy="42" r="27" fill="#ffe16b" stroke="#d6a72b" stroke-width="3"/><path d="M36 51 Q50 67 64 51 L59 65 H41Z" fill="#e5b23b"/><rect x="40" y="65" width="20" height="10" rx="3" fill="#9eabb5"/><path d="M42 79 H58 M45 84 H55" stroke="#536879" stroke-width="4" stroke-linecap="round"/><path d="M50 7 V15 M13 42 H22 M78 42 H87 M25 18 L31 25 M69 25 L75 18" stroke="#f2c230" stroke-width="4" stroke-linecap="round"/>',
+ socket:'<rect x="21" y="13" width="58" height="74" rx="10" fill="#fff" stroke="#bdc9d2" stroke-width="3"/><circle cx="50" cy="50" r="24" fill="#f4f7f9" stroke="#d4dde3" stroke-width="2"/><rect x="37" y="39" width="8" height="15" rx="3" fill="#263d52"/><rect x="55" y="39" width="8" height="15" rx="3" fill="#263d52"/><circle cx="50" cy="62" r="4" fill="#b8652b"/>',
+ switch:'<rect x="22" y="12" width="56" height="76" rx="9" fill="#fff" stroke="#bdc9d2" stroke-width="3"/><rect x="32" y="24" width="36" height="52" rx="7" fill="#e7eef3" stroke="#aab9c4" stroke-width="2"/><rect x="39" y="33" width="22" height="34" rx="5" fill="#263d52"/><path d="M43 38 L57 62" stroke="#f2c230" stroke-width="5" stroke-linecap="round"/>',
+ box:'<rect x="17" y="23" width="66" height="55" rx="8" fill="#d3dde4" stroke="#8698a6" stroke-width="3"/><rect x="25" y="31" width="50" height="39" rx="4" fill="#f8fafb" stroke="#a8b7c2" stroke-width="2"/><circle cx="35" cy="41" r="5" fill="#c1ccd4"/><circle cx="65" cy="41" r="5" fill="#c1ccd4"/><circle cx="35" cy="60" r="5" fill="#c1ccd4"/><circle cx="65" cy="60" r="5" fill="#c1ccd4"/>'
  };
- return drawings[kind];
+ return '<svg viewBox="0 0 100 100" role="img">'+bg+art[k]+'</svg>';
 }
-\nfunction render(){
+function render(){
   if(!products.length){ $("list").innerHTML = '<div class="empty">هنوز کالایی ثبت نشده است.</div>'; return; }
   $("list").innerHTML = products.map(p => `
     <div class="row"><div class="thumb" aria-hidden="true">${productArt(p.name)}</div><div class="info"><b>${esc(p.name)}</b><small>${esc(p.unit)}</small><div class="price">${fa(p.price)} تومان</div></div>
