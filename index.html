@@ -48,6 +48,27 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--wire);ou
 .reply{background:#e8f3ec;border-right:4px solid var(--ok);padding:14px;border-radius:8px;line-height:1.9;font-size:14px}
 .close{background:none;border:0;color:#58697a;font:14px Vazirmatn,sans-serif;margin-top:12px;padding:8px}
 .empty{padding:40px 0;text-align:center;color:#58697a}
+
+/* ارتقای جلوه بصری */
+header{position:relative;overflow:hidden;background:linear-gradient(135deg,#0f2233 0%,#164766 65%,#22617a 100%);box-shadow:0 8px 24px rgba(15,34,51,.15)}
+header:after{content:"⚡";position:absolute;left:18px;top:8px;font-size:72px;opacity:.12;transform:rotate(-12deg)}
+#catalogTools{background:linear-gradient(180deg,#fff 0%,var(--paper) 100%);border-radius:0 0 18px 18px}
+#searchBox{border:1px solid #c6d4df;box-shadow:0 4px 14px rgba(15,34,51,.06)}
+.cats button{transition:transform .15s,box-shadow .15s}
+.cats button:active{transform:scale(.96)}
+.row{background:#fff;border:1px solid #e0e7ed;border-radius:16px;margin:10px 0;padding:12px;box-shadow:0 3px 12px rgba(15,34,51,.045);transition:transform .18s,box-shadow .18s}
+.row:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,34,51,.09)}
+.thumb{box-shadow:inset 0 0 0 1px rgba(15,34,51,.025);cursor:pointer}
+.price{background:#fff8e0;border-radius:8px;display:inline-block;padding:3px 8px}
+.stockBadge{display:inline-flex;align-items:center;gap:5px;background:#eef3f6;color:#536879;border-radius:20px;padding:4px 9px;font-size:11px;margin-top:5px}
+.stockBadge:before{content:"";width:7px;height:7px;border-radius:50%;background:#b8652b}
+#bar{background:linear-gradient(90deg,#f2c230,#ffe16b);padding:12px 16px;z-index:3}
+#bar button,.send{box-shadow:0 4px 10px rgba(15,34,51,.16);transition:transform .15s}
+#bar button:active,.send:active{transform:scale(.98)}
+#sheet{z-index:4}
+#detailOverlay .thumb{width:120px;height:120px;flex-basis:120px;margin:0 auto 12px}
+.empty{background:white;border:1px dashed #cbd6df;border-radius:16px;margin:18px 0;padding:35px 15px}
+@media(prefers-reduced-motion:reduce){.row,.cats button,#bar button,.send{transition:none}}
 </style>
 </head>
 <body>
@@ -124,7 +145,7 @@ $("searchBox").addEventListener("input",e=>{searchTerm=e.target.value;render();}
 
 function showDetail(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
- $("detailBox").innerHTML='<h2>'+esc(p.name)+'</h2><div class="thumb" style="width:120px;height:120px;margin:auto">'+productArt(p.name)+'</div><div class="line"><span>دسته‌بندی</span><span>'+esc(categoryOf(p.name))+'</span></div><div class="line"><span>واحد فروش</span><span>'+esc(p.unit)+'</span></div><div class="line"><span>قیمت</span><b>'+fa(p.price)+' تومان</b></div><p style="line-height:1.9">قیمت و موجودی ممکن است تغییر کند. مشخصات فنی دقیق را هنگام سفارش با فروشنده هماهنگ کنید.</p><button class="send" onclick="chg('+JSON.stringify(p.id)+',1);closeDetail()">افزودن به سفارش</button><button class="close" onclick="closeDetail()">بستن</button>';
+ $("detailBox").innerHTML='<h2>'+esc(p.name)+'</h2><div class="thumb" style="width:120px;height:120px;margin:auto">'+productArt(p.name)+'</div><div class="line"><span>دسته‌بندی</span><span>'+esc(categoryOf(p.name))+'</span></div><div class="line"><span>واحد فروش</span><span>'+esc(p.unit)+'</span></div><div class="line"><span>قیمت</span><b>'+fa(p.price)+' تومان</b></div><div class="stockBadge" style="margin:10px 0">موجودی آنلاین ثبت نشده · استعلام هنگام سفارش</div><p style="line-height:1.9">قیمت و موجودی ممکن است تغییر کند. مشخصات فنی دقیق را هنگام سفارش با فروشنده هماهنگ کنید.</p><button class="send" onclick="chg('+JSON.stringify(p.id)+',1);closeDetail()">افزودن به سفارش</button><button class="close" onclick="closeDetail()">بستن</button>';
  $("detailOverlay").style.display="flex";
 }
 function closeDetail(){$("detailOverlay").style.display="none";}
