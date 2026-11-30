@@ -145,7 +145,7 @@ $("searchBox").addEventListener("input",e=>{searchTerm=e.target.value;render();}
 
 function showDetail(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
- $("detailBox").innerHTML='<h2>'+esc(p.name)+'</h2><div class="thumb" style="width:120px;height:120px;margin:auto">'+productArt(p.name)+'</div><div class="line"><span>دسته‌بندی</span><span>'+esc(categoryOf(p.name))+'</span></div><div class="line"><span>واحد فروش</span><span>'+esc(p.unit)+'</span></div><div class="line"><span>قیمت</span><b>'+fa(p.price)+' تومان</b></div><div class="stockBadge" style="margin:10px 0">${stockLabel(p)}</div><p style="line-height:1.9">قیمت و موجودی ممکن است تغییر کند. مشخصات فنی دقیق را هنگام سفارش با فروشنده هماهنگ کنید.</p><button class="send" onclick="chg('+JSON.stringify(p.id)+',1);closeDetail()">افزودن به سفارش</button><button class="close" onclick="closeDetail()">بستن</button>';
+ $("detailBox").innerHTML='<h2>'+esc(p.name)+'</h2><div class="thumb" style="width:120px;height:120px;margin:auto">'+productArt(p.name)+'</div><div class="line"><span>دسته‌بندی</span><span>'+esc(categoryOf(p.name))+'</span></div><div class="line"><span>واحد فروش</span><span>'+esc(p.unit)+'</span></div><div class="line"><span>قیمت</span><b>'+fa(p.price)+' تومان</b></div><div class="stockBadge" style="margin:10px 0">" + stockLabel(p) + "</div><p style="line-height:1.9">قیمت و موجودی ممکن است تغییر کند. مشخصات فنی دقیق را هنگام سفارش با فروشنده هماهنگ کنید.</p><button class="send" onclick="chg('+JSON.stringify(p.id)+',1);closeDetail()">افزودن به سفارش</button><button class="close" onclick="closeDetail()">بستن</button>';
  $("detailOverlay").style.display="flex";
 }
 function closeDetail(){$("detailOverlay").style.display="none";}
