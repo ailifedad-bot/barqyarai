@@ -265,16 +265,31 @@ async function adminLoadProducts(){
  $("adminProducts").innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0"><div style="padding:12px;border-radius:12px;background:#eaf2f7"><b>کالاهای فعال</b><div style="font-size:22px">'+fa(active.length)+'</div></div><div style="padding:12px;border-radius:12px;background:#fff3d6"><b>کم‌موجود</b><div style="font-size:22px">'+fa(low.length)+'</div></div><div style="padding:12px;border-radius:12px;background:#fde9e7"><b>ناموجود</b><div style="font-size:22px">'+fa(out.length)+'</div></div><div style="padding:12px;border-radius:12px;background:#e8f3ec"><b>موجودی نامشخص</b><div style="font-size:22px">'+fa(unknown.length)+'</div></div></div><div class="reply" style="margin-bottom:12px">ارزش تقریبی موجودی ثبت‌شده: '+fa(inventoryValue)+' تومان <small>(فقط کالاهایی که موجودی عددی دارند؛ محاسبه بر اساس قیمت فعلی)</small></div>'+ (low.length||out.length?'<h3>⚠️ نیازمند بررسی موجودی</h3>'+low.concat(out).map(p=>'<div class="line"><span>'+esc(p.name)+' · '+(Number(p.stock)<=0?'ناموجود':'کم‌موجود: '+fa(p.stock))+'</span><button type="button" onclick="adminEditProduct('+JSON.stringify(p.id)+')">اصلاح</button></div>').join(""):'<div class="reply">هیچ کالای فعال کم‌موجود یا ناموجود ثبت‌شده‌ای وجود ندارد.</div>')+'<h3>فهرست کالاها</h3>'+a.map(p=>'<div class="line"><span>'+esc(p.name)+' · '+(p.stock===null?"نامشخص":fa(p.stock))+'</span><span><button type="button" onclick="adminEditProduct('+JSON.stringify(p.id)+')">ویرایش</button> <button type="button" onclick="adminDeleteProduct('+JSON.stringify(p.id)+')">حذف</button></span></div>').join("");
 }
 window.adminEditProduct=function(id){
- const p=(window.adminProductRows||[]).find(x=>String(x.id)===String(id));if(!p)return;
- $("productId").value=p.id;$("productName").value=p.name;$("productUnit").value=p.unit||"عدد";$("productPrice").value=p.price;
- $("productStock").value=p.stock===null?"":p.stock;$("productThreshold").value=p.low_stock_threshold??5;$("productActive").checked=!!p.active;
- $("productImage").value="";window.currentProductImage=p.image_url||"";$("adminStatus").textContent="در حال ویرایش: "+p.name;
+ const p=(window.adminProductRows||[]).find(x=>String(x.id)===String(id));
+ if(!p){$("adminError").textContent="کالای انتخاب‌شده در فهرست پیدا نشد. فهرست را تازه‌سازی کنید.";return;}
+ $("productId").value=p.id;
+ $("productName").value=p.name||"";
+ $("productUnit").value=p.unit||"عدد";
+ $("productPrice").value=p.price??0;
+ $("productStock").value=p.stock===null||p.stock===undefined?"":p.stock;
+ $("productThreshold").value=p.low_stock_threshold??5;
+ $("productActive").checked=!!p.active;
+ $("productImage").value="";
+ window.currentProductImage=p.image_url||"";
+ $("adminStatus").textContent="✏️ حالت ویرایش فعال است: "+p.name+" — پس از اصلاح، «ذخیره تغییرات» را بزنید.";
+ const submit=$("productForm").querySelector('button[type="submit"]');
+ if(submit)submit.textContent="ذخیره تغییرات کالا";
+ $("productForm").style.border="2px solid #b8652b";
+ $("productForm").style.borderRadius="14px";
+ $("productForm").style.padding="12px";
+ $("productForm").scrollIntoView({behavior:"smooth",block:"start"});
+ setTimeout(()=>$("productName").focus({preventScroll:true}),350);
 };
 window.adminDeleteProduct=async function(id){
  if(!confirm("این کالا حذف شود؟"))return;
  try{const r=await fetch(SUPABASE_URL+"/rest/v1/products?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:adminHeaders()});if(!r.ok)throw new Error("حذف کالا ناموفق بود.");await adminLoadProducts();await load();}catch(e){$("adminError").textContent=e.message;}
 };
-$("productReset").onclick=()=>{$("productForm").reset();$("productId").value="";window.currentProductImage="";$("productThreshold").value=5;};
+$("productReset").onclick=()=>{$("productForm").reset();$("productId").value="";window.currentProductImage="";$("productThreshold").value=5;$("adminStatus").textContent="فرم برای ثبت کالای جدید آماده است.";$("productForm").querySelector('button[type="submit"]').textContent="ذخیره کالا";$("productForm").style.border="0";$("productForm").style.padding="0";};
 $("productForm").onsubmit=async e=>{
  e.preventDefault();$("adminError").textContent="";
  try{
@@ -293,7 +308,7 @@ $("productForm").onsubmit=async e=>{
   const r=await fetch(url,{method:id?"PATCH":"POST",headers:{...adminHeaders(),Prefer:"return=minimal"},body:JSON.stringify(payload)});
   if(!r.ok)throw new Error("ذخیره کالا ناموفق بود: "+(await r.text()).slice(0,160));
   $("productForm").reset();$("productId").value="";window.currentProductImage="";$("productThreshold").value=5;
-  $("adminStatus").textContent="اطلاعات کالا ذخیره شد.";await adminLoadProducts();await load();
+  $("adminStatus").textContent=id?"تغییرات کالا با موفقیت ذخیره شد.":"کالای جدید با موفقیت ثبت شد.";$("productForm").querySelector('button[type="submit"]').textContent="ذخیره کالا";$("productForm").style.border="0";$("productForm").style.padding="0";await adminLoadProducts();await load();
  }catch(e){$("adminError").textContent=e.message||"خطا در ذخیره کالا";}
 };
 $("adminLogout").onclick=()=>{adminToken="";adminUser=null;$("adminWork").style.display="none";$("adminLogin").style.display="block";$("adminPassword").value="";$("adminError").textContent="از پنل خارج شدید.";};
