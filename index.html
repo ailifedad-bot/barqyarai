@@ -72,7 +72,13 @@ header:after{content:"⚡";position:absolute;left:18px;top:8px;font-size:72px;op
 </style>
 </head>
 <body>
-<header><h1>برق‌یار</h1><p>لوازم برق ساختمان، سفارش سریع با پیگیری خودکار</p></header>
+<header><h1>برق‌یار</h1><p>لوازم برق ساختمان، سفارش سریع با پیگیری خودکار</p><button id="adminToggle" style="margin-top:12px;padding:7px 12px;border-radius:8px;border:1px solid #789;background:#fff;color:#0f2233;font:13px Vazirmatn">مدیریت کالا</button></header>
+<section id="adminPanel" style="display:none;max-width:640px;margin:14px auto;padding:14px;background:#fff;border:1px solid #d5dde3;border-radius:14px">
+<h2>مدیریت کالا و موجودی</h2>
+<div id="adminLogin"><label>ایمیل مدیر</label><input id="adminEmail" type="email" autocomplete="username"><label>رمز عبور</label><input id="adminPassword" type="password" autocomplete="current-password"><button class="send" id="adminLoginBtn">ورود امن مدیر</button></div>
+<div id="adminWork" style="display:none"><p id="adminStatus" class="count"></p>
+<form id="productForm"><input type="hidden" id="productId"><label>نام کالا</label><input id="productName" required><label>واحد فروش</label><input id="productUnit" value="عدد" required><label>قیمت (تومان)</label><input id="productPrice" type="number" min="0" required><label>موجودی (خالی = نامشخص)</label><input id="productStock" type="number" min="0"><label>هشدار موجودی کم</label><input id="productThreshold" type="number" min="0" value="5"><label>تصویر کالا</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"><label><input id="productActive" type="checkbox" checked style="width:auto"> نمایش در فروشگاه</label><button class="send" type="submit">ذخیره کالا</button><button class="close" type="button" id="productReset">پاک کردن فرم</button></form>
+<div id="adminProducts"></div><button class="close" id="adminLogout">خروج از پنل مدیریت</button></div><div id="adminError" class="err"></div></section>
 <section id="catalogTools"><input id="searchBox" type="search" placeholder="جستجوی نام کالا…" aria-label="جستجوی کالا"><div id="cats" class="cats"></div><div id="catalogCount" class="count"></div></section><main id="list"><div class="empty">در حال بارگذاری کالاها…</div></main>
 <div id="bar"><span id="sum"></span><button id="open">مشاهده سفارش</button></div>
 <div id="sheet"><div class="box" id="box"></div></div><div id="detailOverlay" style="position:fixed;inset:0;background:rgba(15,34,51,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:5"><div id="detailBox" style="background:white;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px;padding:18px"></div></div>
@@ -86,10 +92,12 @@ const H = {apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Conte
 const fa = n => Number(n).toLocaleString("fa-IR");
 const $ = id => document.getElementById(id);
 let products = [], cart = {}, activeCat = "همه", searchTerm = "";
+let adminToken="", adminUser=null;
 
+function productImage(p){return p.image_url ? '<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy" style="width:100%;height:100%;object-fit:contain">' : productArt(p.name);}
 async function load(){
   try{
-    const r = await fetch(SUPABASE_URL + "/rest/v1/products?active=eq.true&select=id,name,unit,price,stock,low_stock_threshold&order=name", {headers: H});
+    const r = await fetch(SUPABASE_URL + "/rest/v1/products?active=eq.true&select=id,name,unit,price,stock,low_stock_threshold,image_url&order=name", {headers: H});
     if(!r.ok) throw 0;
     products = await r.json();
     render();
@@ -138,7 +146,7 @@ function render(){
  $("catalogCount").textContent=fa(filtered.length)+" کالا";
  if(!filtered.length){$("list").innerHTML='<div class="empty">کالایی با این جستجو پیدا نشد.</div>';bar();return;}
  $("list").innerHTML=filtered.map(p=>`
- <div class="row"><div class="thumb" onclick="showDetail('${p.id}')">${productArt(p.name)}</div><div class="info" onclick="showDetail('${p.id}')"><b>${esc(p.name)}</b><small>${esc(p.unit)}</small><div class="price">${fa(p.price)} تومان</div><div class="stockBadge">${stockLabel(p)}</div><small>مشاهده جزئیات</small></div>
+ <div class="row"><div class="thumb" onclick="showDetail('${p.id}')">${productImage(p)}</div><div class="info" onclick="showDetail('${p.id}')"><b>${esc(p.name)}</b><small>${esc(p.unit)}</small><div class="price">${fa(p.price)} تومان</div><div class="stockBadge">${stockLabel(p)}</div><small>مشاهده جزئیات</small></div>
  <div class="step"><button aria-label="کم کردن" onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}">${fa(cart[p.id]||0)}</span><button aria-label="اضافه کردن" onclick="chg('${p.id}',1)">+</button></div></div>`).join("");
  bar();
 }
@@ -146,7 +154,7 @@ $("searchBox").addEventListener("input",e=>{searchTerm=e.target.value;render();}
 
 function showDetail(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
- $("detailBox").innerHTML='<h2>'+esc(p.name)+'</h2><div class="thumb" style="width:120px;height:120px;margin:auto">'+productArt(p.name)+'</div><div class="line"><span>دسته‌بندی</span><span>'+esc(categoryOf(p.name))+'</span></div><div class="line"><span>واحد فروش</span><span>'+esc(p.unit)+'</span></div><div class="line"><span>قیمت</span><b>'+fa(p.price)+' تومان</b></div><div class="stockBadge" style="margin:10px 0">'+stockLabel(p)+'</div><p style="line-height:1.9">قیمت و موجودی ممکن است تغییر کند. مشخصات فنی دقیق را هنگام سفارش با فروشنده هماهنگ کنید.</p><button class="send" onclick="chg('+JSON.stringify(p.id)+',1);closeDetail()">افزودن به سفارش</button><button class="close" onclick="closeDetail()">بستن</button>';
+ $("detailBox").innerHTML='<h2>'+esc(p.name)+'</h2><div class="thumb" style="width:120px;height:120px;margin:auto">'+productImage(p)+'</div><div class="line"><span>دسته‌بندی</span><span>'+esc(categoryOf(p.name))+'</span></div><div class="line"><span>واحد فروش</span><span>'+esc(p.unit)+'</span></div><div class="line"><span>قیمت</span><b>'+fa(p.price)+' تومان</b></div><div class="stockBadge" style="margin:10px 0">'+stockLabel(p)+'</div><p style="line-height:1.9">قیمت و موجودی ممکن است تغییر کند. مشخصات فنی دقیق را هنگام سفارش با فروشنده هماهنگ کنید.</p><button class="send" onclick="chg('+JSON.stringify(p.id)+',1);closeDetail()">افزودن به سفارش</button><button class="close" onclick="closeDetail()">بستن</button>';
  $("detailOverlay").style.display="flex";
 }
 function closeDetail(){$("detailOverlay").style.display="none";}
@@ -201,6 +209,59 @@ async function submitOrder(){
     $("err").textContent = "ثبت سفارش انجام نشد. دوباره تلاش کنید.";
   }
 }
+
+const adminHeaders=()=>({apikey:SUPABASE_KEY,Authorization:"Bearer "+adminToken,"Content-Type":"application/json"});
+$("adminToggle").onclick=()=>{$("adminPanel").style.display=$("adminPanel").style.display==="none"?"block":"none";};
+$("adminLoginBtn").onclick=adminLogin;
+async function adminLogin(){
+ $("adminError").textContent="";
+ try{
+  const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:$("adminEmail").value.trim(),password:$("adminPassword").value})});
+  const d=await r.json();if(!r.ok)throw new Error(d.msg||d.message||"ورود ناموفق بود.");
+  if(!d.user||!d.user.app_metadata||d.user.app_metadata.barqyar_admin!==true)throw new Error("این حساب مجوز مدیریت کالا ندارد.");
+  adminToken=d.access_token;adminUser=d.user;$("adminLogin").style.display="none";$("adminWork").style.display="block";$("adminStatus").textContent="ورود مدیر مجاز انجام شد.";await adminLoadProducts();
+ }catch(e){$("adminError").textContent=e.message||"خطا در ورود مدیر";}
+}
+async function adminLoadProducts(){
+ const r=await fetch(SUPABASE_URL+"/rest/v1/products?select=id,name,unit,price,stock,low_stock_threshold,image_url,active&order=name",{headers:adminHeaders()});
+ if(!r.ok)throw new Error("دریافت فهرست کالاها ناموفق بود.");
+ const a=await r.json();window.adminProductRows=a;
+ $("adminProducts").innerHTML="<h3>فهرست کالاها</h3>"+a.map(p=>'<div class="line"><span>'+esc(p.name)+' · '+(p.stock===null?"نامشخص":fa(p.stock))+'</span><span><button type="button" onclick="adminEditProduct('+JSON.stringify(p.id)+')">ویرایش</button> <button type="button" onclick="adminDeleteProduct('+JSON.stringify(p.id)+')">حذف</button></span></div>').join("");
+}
+window.adminEditProduct=function(id){
+ const p=(window.adminProductRows||[]).find(x=>String(x.id)===String(id));if(!p)return;
+ $("productId").value=p.id;$("productName").value=p.name;$("productUnit").value=p.unit||"عدد";$("productPrice").value=p.price;
+ $("productStock").value=p.stock===null?"":p.stock;$("productThreshold").value=p.low_stock_threshold??5;$("productActive").checked=!!p.active;
+ $("productImage").value="";window.currentProductImage=p.image_url||"";$("adminStatus").textContent="در حال ویرایش: "+p.name;
+};
+window.adminDeleteProduct=async function(id){
+ if(!confirm("این کالا حذف شود؟"))return;
+ try{const r=await fetch(SUPABASE_URL+"/rest/v1/products?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:adminHeaders()});if(!r.ok)throw new Error("حذف کالا ناموفق بود.");await adminLoadProducts();await load();}catch(e){$("adminError").textContent=e.message;}
+};
+$("productReset").onclick=()=>{$("productForm").reset();$("productId").value="";window.currentProductImage="";$("productThreshold").value=5;};
+$("productForm").onsubmit=async e=>{
+ e.preventDefault();$("adminError").textContent="";
+ try{
+  let imageUrl=window.currentProductImage||"";const file=$("productImage").files[0];
+  if(file){
+   if(file.size>5*1024*1024)throw new Error("حجم تصویر باید کمتر از ۵ مگابایت باشد.");
+   if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("فقط تصویر JPG، PNG یا WEBP مجاز است.");
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path="products/"+($("productId").value||crypto.randomUUID())+"-"+Date.now()+"."+ext;
+   const up=await fetch(SUPABASE_URL+"/storage/v1/object/barqyar-product-images/"+path,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminToken,"Content-Type":file.type,"x-upsert":"true"},body:file});
+   if(!up.ok)throw new Error("بارگذاری تصویر ناموفق بود.");
+   imageUrl=SUPABASE_URL+"/storage/v1/object/public/barqyar-product-images/"+path;
+  }
+  const payload={name:$("productName").value.trim(),unit:$("productUnit").value.trim(),price:Number($("productPrice").value),stock:$("productStock").value===""?null:Number($("productStock").value),low_stock_threshold:Number($("productThreshold").value||5),image_url:imageUrl||null,active:$("productActive").checked};
+  const id=$("productId").value;const url=SUPABASE_URL+"/rest/v1/products"+(id?"?id=eq."+encodeURIComponent(id):"");
+  const r=await fetch(url,{method:id?"PATCH":"POST",headers:{...adminHeaders(),Prefer:"return=minimal"},body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error("ذخیره کالا ناموفق بود: "+(await r.text()).slice(0,160));
+  $("productForm").reset();$("productId").value="";window.currentProductImage="";$("productThreshold").value=5;
+  $("adminStatus").textContent="اطلاعات کالا ذخیره شد.";await adminLoadProducts();await load();
+ }catch(e){$("adminError").textContent=e.message||"خطا در ذخیره کالا";}
+};
+$("adminLogout").onclick=()=>{adminToken="";adminUser=null;$("adminWork").style.display="none";$("adminLogin").style.display="block";$("adminPassword").value="";$("adminError").textContent="از پنل خارج شدید.";};
+
 load();
 </script>
 </body>
