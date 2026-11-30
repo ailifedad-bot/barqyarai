@@ -271,6 +271,14 @@ async function adminLoadProducts(){
  const active=a.filter(p=>p.active), low=a.filter(p=>p.active&&p.stock!==null&&Number(p.stock)>0&&Number(p.stock)<=Number(p.low_stock_threshold??5)), out=a.filter(p=>p.active&&p.stock!==null&&Number(p.stock)<=0), unknown=a.filter(p=>p.active&&(p.stock===null||p.stock===undefined));
  const inventoryValue=a.filter(p=>p.active&&p.stock!==null).reduce((s,p)=>s+Number(p.stock||0)*Number(p.price||0),0);
  $("adminProducts").innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0"><div style="padding:12px;border-radius:12px;background:#eaf2f7"><b>کالاهای فعال</b><div style="font-size:22px">'+fa(active.length)+'</div></div><div style="padding:12px;border-radius:12px;background:#fff3d6"><b>کم‌موجود</b><div style="font-size:22px">'+fa(low.length)+'</div></div><div style="padding:12px;border-radius:12px;background:#fde9e7"><b>ناموجود</b><div style="font-size:22px">'+fa(out.length)+'</div></div><div style="padding:12px;border-radius:12px;background:#e8f3ec"><b>موجودی نامشخص</b><div style="font-size:22px">'+fa(unknown.length)+'</div></div></div><div class="reply" style="margin-bottom:12px">ارزش تقریبی موجودی ثبت‌شده: '+fa(inventoryValue)+' تومان <small>(فقط کالاهایی که موجودی عددی دارند؛ محاسبه بر اساس قیمت فعلی)</small></div>'+ (low.length||out.length?'<h3>⚠️ نیازمند بررسی موجودی</h3>'+low.concat(out).map(p=>'<div class="line"><span>'+esc(p.name)+' · '+(Number(p.stock)<=0?'ناموجود':'کم‌موجود: '+fa(p.stock))+'</span><button type="button" data-product-action="edit" data-product-id="'+esc(p.id)+'">اصلاح</button></div>').join(""):'<div class="reply">هیچ کالای فعال کم‌موجود یا ناموجود ثبت‌شده‌ای وجود ندارد.</div>')+'<h3>فهرست کالاها</h3>'+a.map(p=>'<div class="line"><span>'+esc(p.name)+' · '+(p.stock===null?"نامشخص":fa(p.stock))+'</span><span><button type="button" data-product-action="edit" data-product-id="'+esc(p.id)+'">ویرایش</button> <button type="button" data-product-action="delete" data-product-id="'+esc(p.id)+'">حذف</button></span></div>').join("");
+ // اتصال مستقیم رویدادها پس از ساخت دکمه‌ها؛ مستقل از واگذاری کلیک
+ $("adminProducts").querySelectorAll("button[data-product-action]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+   const id=this.getAttribute("data-product-id");
+   if(this.getAttribute("data-product-action")==="edit")window.adminEditProduct(id);
+   else if(this.getAttribute("data-product-action")==="delete")window.adminDeleteProduct(id);
+  });
+ });
 }
 window.adminEditProduct=function(id){
  const p=(window.adminProductRows||[]).find(x=>String(x.id)===String(id));
