@@ -130,7 +130,8 @@ function renderCats(){
  $("cats").innerHTML=cats.map(c=>'<button class="'+(c===activeCat?'active':'')+'" onclick="setCat('+JSON.stringify(c)+')">'+esc(c)+'</button>').join("");
 }
 function setCat(c){activeCat=c;render();}
-function stockLabel(p){if(p.stock===null||p.stock===undefined)return "موجودی نامشخص · استعلام";if(Number(p.stock)<=0)return "ناموجود";if(Number(p.stock)<=Number(p.low_stock_threshold||5))return "موجودی محدود · "+fa(p.stock);return "موجود · "+fa(p.stock);}\nfunction render(){
+function stockLabel(p){if(p.stock===null||p.stock===undefined)return "موجودی نامشخص · استعلام";if(Number(p.stock)<=0)return "ناموجود";if(Number(p.stock)<=Number(p.low_stock_threshold||5))return "موجودی محدود · "+fa(p.stock);return "موجود · "+fa(p.stock);}
+function render(){
  if(!products.length){$("list").innerHTML='<div class="empty">هنوز کالایی ثبت نشده است.</div>';return;}
  renderCats();
  const filtered=products.filter(p=>(activeCat==="همه"||categoryOf(p.name)===activeCat)&&String(p.name).toLowerCase().includes(searchTerm.toLowerCase()));
@@ -152,7 +153,10 @@ function closeDetail(){$("detailOverlay").style.display="none";}
 $("detailOverlay").addEventListener("click",e=>{if(e.target.id==="detailOverlay")closeDetail();});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function chg(id,d){
-  const prod=products.find(x=>String(x.id)===String(id));\n  const requested=(cart[id]||0)+d;\n  if(d>0 && prod && prod.stock!==null && prod.stock!==undefined && requested>Number(prod.stock)){alert("تعداد درخواستی بیش از موجودی ثبت‌شده است.");return;}\n  cart[id] = Math.max(0, Math.min(999, requested));
+  const prod=products.find(x=>String(x.id)===String(id));
+  const requested=(cart[id]||0)+d;
+  if(d>0 && prod && prod.stock!==null && prod.stock!==undefined && requested>Number(prod.stock)){alert("تعداد درخواستی بیش از موجودی ثبت‌شده است.");return;}
+  cart[id] = Math.max(0, Math.min(999, requested));
   if(!cart[id]) delete cart[id];
   $("q-"+id).textContent = fa(cart[id]||0);
   bar();
