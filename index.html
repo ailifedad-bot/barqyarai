@@ -54,7 +54,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--wire);ou
 <header><h1>برق‌یار</h1><p>لوازم برق ساختمان، سفارش سریع با پیگیری خودکار</p></header>
 <section id="catalogTools"><input id="searchBox" type="search" placeholder="جستجوی نام کالا…" aria-label="جستجوی کالا"><div id="cats" class="cats"></div><div id="catalogCount" class="count"></div></section><main id="list"><div class="empty">در حال بارگذاری کالاها…</div></main>
 <div id="bar"><span id="sum"></span><button id="open">مشاهده سفارش</button></div>
-<div id="sheet"><div class="box" id="box"></div></div>
+<div id="sheet"><div class="box" id="box"></div></div><div id="detailOverlay" style="position:fixed;inset:0;background:rgba(15,34,51,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:5"><div id="detailBox" style="background:white;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px;padding:18px"></div></div>
 
 <script>
 // ===== تنظیمات: مقدار پروژه جدید سوپابیس را اینجا بگذارید =====
@@ -116,11 +116,19 @@ function render(){
  $("catalogCount").textContent=fa(filtered.length)+" کالا";
  if(!filtered.length){$("list").innerHTML='<div class="empty">کالایی با این جستجو پیدا نشد.</div>';bar();return;}
  $("list").innerHTML=filtered.map(p=>`
- <div class="row"><div class="thumb" aria-hidden="true">${productArt(p.name)}</div><div class="info"><b>${esc(p.name)}</b><small>${esc(p.unit)}</small><div class="price">${fa(p.price)} تومان</div></div>
+ <div class="row"><div class="thumb" onclick="showDetail('${p.id}')">${productArt(p.name)}</div><div class="info" onclick="showDetail('${p.id}')"><b>${esc(p.name)}</b><small>${esc(p.unit)}</small><div class="price">${fa(p.price)} تومان</div><small>مشاهده جزئیات</small></div>
  <div class="step"><button aria-label="کم کردن" onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}">${fa(cart[p.id]||0)}</span><button aria-label="اضافه کردن" onclick="chg('${p.id}',1)">+</button></div></div>`).join("");
  bar();
 }
 $("searchBox").addEventListener("input",e=>{searchTerm=e.target.value;render();});
+
+function showDetail(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ $("detailBox").innerHTML='<h2>'+esc(p.name)+'</h2><div class="thumb" style="width:120px;height:120px;margin:auto">'+productArt(p.name)+'</div><div class="line"><span>دسته‌بندی</span><span>'+esc(categoryOf(p.name))+'</span></div><div class="line"><span>واحد فروش</span><span>'+esc(p.unit)+'</span></div><div class="line"><span>قیمت</span><b>'+fa(p.price)+' تومان</b></div><p style="line-height:1.9">قیمت و موجودی ممکن است تغییر کند. مشخصات فنی دقیق را هنگام سفارش با فروشنده هماهنگ کنید.</p><button class="send" onclick="chg('+JSON.stringify(p.id)+',1);closeDetail()">افزودن به سفارش</button><button class="close" onclick="closeDetail()">بستن</button>';
+ $("detailOverlay").style.display="flex";
+}
+function closeDetail(){$("detailOverlay").style.display="none";}
+$("detailOverlay").addEventListener("click",e=>{if(e.target.id==="detailOverlay")closeDetail();});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function chg(id,d){
   cart[id] = Math.max(0, Math.min(999, (cart[id]||0) + d));
