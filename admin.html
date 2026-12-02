@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>پنل مدیریت برق‌یار</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f2233;--paper:#f3f6f8;--line:#d5dde3;--copper:#b8652b;--wire:#f2c230;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:16px 18px;border-bottom:4px solid var(--wire);display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:20px}
+header button{background:none;border:1px solid #6d8196;color:#fff;border-radius:8px;padding:6px 12px;font:14px Vazirmatn,sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px 14px}
+.login{max-width:340px;margin:60px auto;padding:0 16px}
+label{display:block;font-size:13px;margin:12px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:15px Vazirmatn,sans-serif;background:#fff}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--wire);outline-offset:1px}
+.btn{width:100%;margin-top:16px;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px;font:600 15px Vazirmatn,sans-serif}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:18px}
+.stats{display:flex;gap:8px;margin:6px 0 12px}
+.stats div{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px;color:var(--copper)}
+.stats small{font-size:12px;color:#58697a}
+.ord{background:#fff;border:1px solid var(--line);border-right:4px solid var(--wire);border-radius:10px;padding:12px;margin-bottom:10px}
+.ord.s-delivered{border-right-color:#1f7a4d}.ord.s-cancelled{border-right-color:var(--bad)}.ord.s-shipped{border-right-color:#2b6cb8}
+.top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.ord p{margin:3px 0;font-size:14px}
+.ord a{color:var(--copper)}
+.ord select{margin-top:8px;width:auto;min-width:160px}
+.time{color:#58697a;font-size:12px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:90px;padding:9px;border:1px solid var(--ink);background:#fff;border-radius:8px;font:600 14px Vazirmatn,sans-serif;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff}
+.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.acts button{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;font:14px Vazirmatn,sans-serif}
+.acts .del{color:var(--bad);border-color:var(--bad)}
+.rep{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.rep .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line);margin-left:6px}
+.rep.e{border-right:4px solid var(--bad)}
+.pr{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.pr img,.pr .ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#e4eaee;flex:none}
+.pr .b{flex:1;min-width:0;font-size:14px}.pr.off{opacity:.55}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line)}
+.pill.out{background:#fbe4e2;color:var(--bad);border-color:var(--bad)}.pill.low{background:#fff3cd;border-color:#e0b800}
+.pform{background:#fff;border:2px solid var(--wire);border-radius:12px;padding:12px;margin-bottom:12px}
+.pform .r2{display:flex;gap:8px}.pform .r2>div{flex:1}
+.pform textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font:15px Vazirmatn,sans-serif}
+.prev{width:90px;height:90px;object-fit:cover;border-radius:8px;margin-top:6px;display:block}
+.rep p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<header><h1>پنل مدیریت برق‌یار</h1><button id="out" style="display:none">خروج</button></header>
+<div id="app"></div>
+<script>
+const SUPABASE_URL = "https://qvuxmxidponjhjsnhywd.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF2dXhteGlkcG9uamhqc25oeXdkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTM4MDIsImV4cCI6MjExMTYyOTgwMn0.w_XPHBJot0O5DYI6AEws9Xr6fClQfzsQAFltkGWnAss";
+const ST = {new:"جدید", preparing:"در حال آماده‌سازی", shipped:"ارسال شد", delivered:"تحویل شد", cancelled:"لغو شد"};
+const fa = n => Number(n).toLocaleString("fa-IR");
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("by_token");
+const hdr = () => ({apikey:SUPABASE_KEY, Authorization:"Bearer "+token, "Content-Type":"application/json"});
+
+function loginView(msg){
+  $("out").style.display = "none";
+  $("app").innerHTML = `<div class="login"><label for="em">ایمیل</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">رمز عبور</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="err" id="err">${msg||""}</div><button class="btn" id="go">ورود</button></div>`;
+  $("go").onclick = login;
+}
+async function login(){
+  $("err").textContent = "";
+  const r = await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password", {method:"POST",
+    headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},
+    body: JSON.stringify({email:$("em").value.trim(), password:$("pw").value})});
+  if(!r.ok){ $("err").textContent = "ایمیل یا رمز اشتباه است."; return; }
+  token = (await r.json()).access_token;
+  sessionStorage.setItem("by_token", token);
+  loadOrders();
+}
+function logout(){ sessionStorage.removeItem("by_token"); token = null; loginView(); }
+$("out").onclick = logout;
+
+let tab = "orders";
+const RL = {notify_owner:"اعلان سفارش/پیام به تلگرام", customer_message:"پیام به مشتری", faq_answer:"پاسخ خودکار به سؤال", error:"خطا"};
+function tabsHtml(){
+  const t = (k,l) => `<button class="${tab===k?"on":""}" onclick="go('${k}')">${l}</button>`;
+  return `<div class="tabs">${t("orders","سفارش‌ها")}${t("archive","بایگانی سفارش")}${t("reports","گزارش‌ها")}${t("reportsArch","بایگانی گزارش")}${t("products","کالاها")}</div>`;
+}
+function go(k){ tab = k; loadOrders(); }
+async function api(path, opt){
+  const r = await fetch(SUPABASE_URL+"/rest/v1/"+path, {...opt, headers:{...hdr(), Prefer:"return=minimal"}});
+  if(r.status === 401){ logout(); return null; }
+  return r;
+}
+async function loadOrders(){
+  $("out").style.display = "";
+  if(tab === "reports" || tab === "reportsArch") return loadReports();
+  if(tab === "products") return loadProducts();
+  const arch = tab === "archive";
+  const r = await fetch(SUPABASE_URL+"/rest/v1/orders?select=id,code,customer_name,phone,address,total,status,created_at,archived,order_items(name,qty)&archived=eq."+arch+"&order=created_at.desc&limit=60", {headers:hdr()});
+  if(r.status === 401){ logout(); return; }
+  const rows = await r.json();
+  if(!Array.isArray(rows)){ loginView("دسترسی ندارید."); return; }
+  const today = new Date().toDateString();
+  const t = rows.filter(o => new Date(o.created_at).toDateString() === today);
+  const open = rows.filter(o => ["new","preparing","shipped"].includes(o.status)).length;
+  $("app").innerHTML = `<main>${tabsHtml()}
+  ${arch ? "" : `<div class="stats"><div><b>${fa(t.length)}</b><small>سفارش امروز</small></div><div><b>${fa(t.reduce((s,o)=>s+Number(o.total),0))}</b><small>فروش امروز (تومان)</small></div><div><b>${fa(open)}</b><small>در جریان</small></div></div>`}
+  ${rows.length ? rows.map(card).join("") : '<p class="time">موردی وجود ندارد.</p>'}</main>`;
+}
+function card(o){
+  const items = (o.order_items||[]).map(i => esc(i.name)+" × "+fa(i.qty)).join("، ");
+  const when = new Date(o.created_at).toLocaleString("fa-IR");
+  return `<div class="ord s-${esc(o.status)}"><div class="top"><b>${esc(o.code)}</b><span class="time">${when}</span></div>
+  <p>${items}</p><p><b>${fa(o.total)} تومان</b></p>
+  <p>${esc(o.customer_name||"-")} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></p><p>${esc(o.address)}</p>
+  <div class="acts"><select aria-label="وضعیت سفارش" onchange="setStatus('${o.id}',this)">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===o.status?" selected":""}>${v}</option>`).join("")}</select>
+  <button onclick="setArchived('orders','${o.id}',${!o.archived})">${o.archived?"بازگردانی":"بایگانی"}</button>
+  <button class="del" onclick="delOrder('${o.id}','${esc(o.code)}')">حذف</button></div></div>`;
+}
+async function setStatus(id, el){
+  el.disabled = true;
+  const r = await api("orders?id=eq."+id, {method:"PATCH", body: JSON.stringify({status: el.value})});
+  if(r && !r.ok) alert("تغییر وضعیت انجام نشد.");
+  if(r) loadOrders();
+}
+async function setArchived(table, id, v){
+  const r = await api(table+"?id=eq."+id, {method:"PATCH", body: JSON.stringify({archived: v})});
+  if(r && !r.ok) alert("انجام نشد.");
+  if(r) loadOrders();
+}
+async function delOrder(id, code){
+  if(!confirm("سفارش "+code+" و پیام‌ها و گزارش‌های مربوط به آن برای همیشه حذف شود؟")) return;
+  const r = await api("orders?id=eq."+id, {method:"DELETE"});
+  if(r && !r.ok) alert("حذف انجام نشد.");
+  if(r) loadOrders();
+}
+async function loadReports(){
+  const arch = tab === "reportsArch";
+  const r = await fetch(SUPABASE_URL+"/rest/v1/ai_actions?select=id,action,message,created_at,archived&archived=eq."+arch+"&order=id.desc&limit=100", {headers:hdr()});
+  if(r.status === 401){ logout(); return; }
+  const rows = await r.json();
+  if(!Array.isArray(rows)){ loginView("دسترسی ندارید."); return; }
+  $("app").innerHTML = `<main>${tabsHtml()}
+  ${rows.length ? `<div class="acts" style="margin:0 0 10px"><button class="del" onclick="delAllReports(${arch})">حذف همه این گزارش‌ها</button>${arch?"":'<button onclick="archiveAllReports()">بایگانی همه</button>'}</div>` : ""}
+  ${rows.length ? rows.map(rep).join("") : '<p class="time">گزارشی وجود ندارد.</p>'}</main>`;
+}
+function rep(a){
+  return `<div class="rep${a.action==="error"?" e":""}"><span class="tag">${esc(RL[a.action]||a.action)}</span><span class="time">${new Date(a.created_at).toLocaleString("fa-IR")}</span>
+  <p>${esc(a.message)}</p><div class="acts"><button onclick="setArchived('ai_actions',${a.id},${!a.archived})">${a.archived?"بازگردانی":"بایگانی"}</button><button class="del" onclick="delReport(${a.id})">حذف</button></div></div>`;
+}
+async function delReport(id){
+  if(!confirm("این گزارش حذف شود؟")) return;
+  const r = await api("ai_actions?id=eq."+id, {method:"DELETE"});
+  if(r && !r.ok) alert("حذف انجام نشد.");
+  if(r) loadOrders();
+}
+async function delAllReports(arch){
+  if(!confirm(arch ? "همه گزارش‌های بایگانی‌شده حذف شود؟" : "همه گزارش‌های فعال حذف شود؟")) return;
+  const r = await api("ai_actions?archived=eq."+arch, {method:"DELETE"});
+  if(r && !r.ok) alert("حذف انجام نشد.");
+  if(r) loadOrders();
+}
+async function archiveAllReports(){
+  const r = await api("ai_actions?archived=eq.false", {method:"PATCH", body: JSON.stringify({archived:true})});
+  if(r && !r.ok) alert("انجام نشد.");
+  if(r) loadOrders();
+}
+const BUCKET = "barqyar-product-images";
+let editing = null, newImage = null, pcache = [];
+const stockTxt = p => p.stock === null ? "بدون محدودیت" : fa(p.stock) + " عدد";
+async function loadProducts(){
+  const r = await fetch(SUPABASE_URL+"/rest/v1/products?select=*&order=created_at.desc", {headers:hdr()});
+  if(r.status === 401){ logout(); return; }
+  const rows = await r.json();
+  if(!Array.isArray(rows)){ loginView("دسترسی ندارید."); return; }
+  pcache = rows;
+  const out = rows.filter(p => p.stock !== null && p.stock <= 0).length;
+  const low = rows.filter(p => p.stock !== null && p.stock > 0 && p.stock <= (p.low_stock_threshold ?? 5)).length;
+  const units = rows.reduce((a,p) => a + (p.stock || 0), 0);
+  $("app").innerHTML = `<main>${tabsHtml()}
+  <div class="stats"><div><b>${fa(rows.length - out)}</b><small>کالای موجود</small></div><div><b>${fa(out)}</b><small>ناموجود</small></div><div><b>${fa(low)}</b><small>موجودی کم</small></div><div><b>${fa(units)}</b><small>جمع تعداد</small></div></div>
+  <div id="pf"></div>
+  <div class="acts" style="margin:0 0 10px"><button onclick="openForm(null)">+ افزودن کالا</button></div>
+  ${rows.length ? rows.map(prow).join("") : '<p class="time">هنوز کالایی ثبت نشده است.</p>'}</main>`;
+}
+function prow(p){
+  const out = p.stock !== null && p.stock <= 0, low = !out && p.stock !== null && p.stock <= (p.low_stock_threshold ?? 5);
+  return `<div class="pr${p.active?"":" off"}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : '<div class="ph"></div>'}
+  <div class="b"><b>${esc(p.name)}</b> <span class="pill${out?" out":low?" low":""}">${out?"ناموجود":stockTxt(p)}</span>
+  ${p.active ? "" : '<span class="pill">پنهان</span>'}
+  <div class="time">${fa(p.price)} تومان · ${esc(p.unit)}</div>
+  <div class="acts"><button onclick="openForm('${p.id}')">ویرایش</button>
+  <button onclick="toggleActive('${p.id}',${!p.active})">${p.active?"پنهان کردن":"نمایش"}</button>
+  <button class="del" onclick="delProduct('${p.id}')">حذف</button></div></div></div>`;
+}
+function openForm(id){
+  editing = id; newImage = null;
+  const p = id ? pcache.find(x => x.id === id) : {name:"",unit:"عدد",price:"",stock:0,description:"",image_url:"",low_stock_threshold:5};
+  const unl = p.stock === null;
+  $("pf").innerHTML = `<div class="pform"><b>${id?"ویرایش کالا":"کالای جدید"}</b>
+  <label for="fn">نام کالا</label><input id="fn" value="${esc(p.name)}">
+  <div class="r2"><div><label for="fu">واحد</label><input id="fu" value="${esc(p.unit)}"></div><div><label for="fp">قیمت (تومان)</label><input id="fp" type="number" inputmode="numeric" min="0" value="${esc(p.price)}"></div></div>
+  <div class="r2"><div><label for="fs">موجودی</label><input id="fs" type="number" inputmode="numeric" min="0" value="${unl?"":esc(p.stock)}" ${unl?"disabled":""}></div><div><label for="ft">هشدار موجودی کم از</label><input id="ft" type="number" inputmode="numeric" min="0" value="${esc(p.low_stock_threshold ?? 5)}"></div></div>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fu2" style="width:auto" ${unl?"checked":""} onchange="$('fs').disabled=this.checked"> موجودی نامحدود (بدون شمارش)</label>
+  <label for="fd">مشخصات کالا</label><textarea id="fd" rows="3" maxlength="300">${esc(p.description||"")}</textarea>
+  <label for="fi">عکس کالا</label><input id="fi" type="file" accept="image/*" onchange="pickImage(this)">
+  <img class="prev" id="prev" alt="" ${p.image_url?`src="${esc(p.image_url)}"`:'style="display:none"'}>
+  <div class="err" id="perr"></div>
+  <div class="acts"><button class="btn" style="width:auto;margin:0;padding:10px 22px" id="psave" onclick="saveProduct()">ذخیره</button><button onclick="$('pf').innerHTML=''">انصراف</button></div></div>`;
+  $("pf").scrollIntoView({behavior:"smooth"});
+}
+function pickImage(el){
+  const f = el.files[0]; if(!f) return;
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => {
+    const k = Math.min(1, 800 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => { newImage = b; $("prev").src = URL.createObjectURL(b); $("prev").style.display = "block"; }, "image/jpeg", .82);
+    URL.revokeObjectURL(u);
+  };
+  img.onerror = () => { $("perr").textContent = "این فایل عکس معتبر نیست."; };
+  img.src = u;
+}
+async function uploadImage(){
+  const path = "products/" + crypto.randomUUID() + "-" + Date.now() + ".jpg";
+  const r = await fetch(SUPABASE_URL+"/storage/v1/object/"+BUCKET+"/"+path, {method:"POST", headers:{apikey:SUPABASE_KEY, Authorization:"Bearer "+token, "Content-Type":"image/jpeg", "x-upsert":"false"}, body:newImage});
+  if(r.status === 401){ logout(); throw 0; }
+  if(!r.ok) throw new Error("upload");
+  return SUPABASE_URL+"/storage/v1/object/public/"+BUCKET+"/"+path;
+}
+async function saveProduct(){
+  const name = $("fn").value.trim(), price = parseInt($("fp").value, 10), unl = $("fu2").checked;
+  const stock = unl ? null : parseInt($("fs").value, 10);
+  if(name.length < 2){ $("perr").textContent = "نام کالا را بنویسید."; return; }
+  if(!(price >= 0)){ $("perr").textContent = "قیمت را درست وارد کنید."; return; }
+  if(!unl && !(stock >= 0)){ $("perr").textContent = "موجودی را وارد کنید (۰ یعنی ناموجود)."; return; }
+  $("psave").disabled = true; $("perr").textContent = "";
+  try{
+    const body = {name, unit: $("fu").value.trim() || "عدد", price, stock, low_stock_threshold: parseInt($("ft").value,10) >= 0 ? parseInt($("ft").value,10) : 5, description: $("fd").value.trim() || null};
+    if(newImage) body.image_url = await uploadImage();
+    const r = await api(editing ? "products?id=eq."+editing : "products", {method: editing ? "PATCH" : "POST", body: JSON.stringify(body)});
+    if(!r) return;
+    if(!r.ok) throw new Error("save");
+    loadProducts();
+  }catch(e){
+    $("psave").disabled = false;
+    $("perr").textContent = e.message === "upload" ? "آپلود عکس انجام نشد (حداکثر حجم و فرمت را بررسی کنید)." : "ذخیره انجام نشد.";
+  }
+}
+async function toggleActive(id, v){
+  const r = await api("products?id=eq."+id, {method:"PATCH", body: JSON.stringify({active:v})});
+  if(r && !r.ok) alert("انجام نشد.");
+  if(r) loadProducts();
+}
+async function delProduct(id){
+  if(!confirm("این کالا برای همیشه حذف شود؟ اگر فقط می‌خواهید از سایت کنار برود، «پنهان کردن» را بزنید. برای ناموجود شدن، موجودی را صفر کنید.")) return;
+  const r = await api("products?id=eq."+id, {method:"DELETE"});
+  if(r && !r.ok) alert("حذف انجام نشد.");
+  if(r) loadProducts();
+}
+token ? loadOrders() : loginView();
+</script>
+</body>
+</html>
